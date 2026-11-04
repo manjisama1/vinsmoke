@@ -1,0 +1,845 @@
+{
+  "plugins": {
+    "mode": {
+      "desc": "Switch between public and private bot modes",
+      "current": "Current Mode: *{0}*",
+      "example": "*Usage:*\n> {0}mode public | {0}mode private",
+      "status": "Bot mode updated to *{0}*"
+    },
+    "status": {
+      "desc": "Check bot status, uptime, memory and system info",
+      "template": "Bot Status\n\nUptime: {0}\nMode: {1}\nPrefix: {2}\nSudo Users: {3}\n\nMemory Usage:\nRSS: {4} MB\nHeap Used: {5} MB\nHeap Total: {6} MB\nExternal: {7} MB\n\nSystem Info:\nPlatform: {8}\nNode.js: {9}\nPID: {10}\n\nConnection: {11}"
+    },
+    "restart": {
+      "desc": "Restart the bot",
+      "restarting": "Restarting bot..."
+    },
+    "var": {
+      "desc": "Variable management system",
+      "usage": "Use `{0}var help` to see available commands.",
+      "unknown": "Unknown action: {0}",
+      "set": {
+        "usage": "*Usage:*\n> {0}var set KEY=VALUE",
+        "success": "Variable {0} set to-\n> `{1}`",
+        "failed": {
+          "emptyKey": "Key cannot be empty",
+          "generic": "Unable to set variable"
+        }
+      },
+      "all": {
+        "empty": "No variables found"
+      },
+      "del": {
+        "usage": "*Usage:*\n> {0}var del KEY",
+        "success": "Variable {0} deleted",
+        "failed": {
+          "notFound": "Variable not found"
+        }
+      },
+      "add": {
+        "usage": "*Usage:*\n> {0}var add KEY=VALUE",
+        "success": "Value added to-\n> {0}",
+        "failed": {
+          "emptyKey": "Key cannot be empty",
+          "generic": "Unable to add variable"
+        }
+      },
+      "edit": {
+        "usage": "*Usage:*\n> {0}var edit KEY=VALUE",
+        "success": "Variable {0} updated to-\n> `{1}`",
+        "notFound": "Variable {0} not found"
+      },
+      "see": {
+        "usage": "*Usage:*\n> {0}var see KEY",
+        "value": "*{0}:*\n> `{1}`",
+        "notFound": "Variable {0} not found"
+      },
+      "help": "*Usage:*\n\n> {0}var set KEY=VALUE - Set variable\n> {0}var all - Get all variables\n> {0}var del KEY - Delete variable\n> {0}var add KEY=VALUE - Add variable\n> {0}var edit KEY=VALUE - Edit existing variable\n> {0}var see KEY - View variable value"
+    },
+    "setsudo": {
+      "desc": "Add users to sudo list",
+      "provide": "Provide a user",
+      "added": "Added: {0}",
+      "exists": "Already sudo: {0}"
+    },
+    "delsudo": {
+      "desc": "Remove users from sudo list",
+      "provide": "Provide a user",
+      "removed": "Removed: {0}",
+      "not_found": "Not found: {0}"
+    },
+    "ping": {
+      "desc": "Check bot response time",
+      "pingMessage": "Ping!",
+      "pongMessage": "Pong Response: {0}ms"
+    },
+    "menu": {
+      "desc": "Show bot menu"
+    },
+    "promote": {
+      "desc": "Promote a user to admin",
+      "noUser": "Mention or reply to a user to promote",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to promote someone",
+      "alreadyAdmin": "{0} is already an admin",
+      "notMember": "{0} is not in the group",
+      "success": "Promoted {0}",
+      "error": "Failed to promote {0}: {1}"
+    },
+    "demote": {
+      "desc": "Demote an admin to member",
+      "noUser": "Mention or reply to a user to demote",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to demote someone",
+      "notAdmin": "{0} is not an admin",
+      "cantDemoteSuper": "{0} is a superadmin, I can't demote them",
+      "lastAdmin": "{0} is the last admin, can't demote",
+      "success": "Demoted {0}",
+      "error": "Failed to demote {0}: {1}"
+    },
+    "kick": {
+      "desc": "Remove a user from the group",
+      "noUser": "Mention or reply to a user to kick",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to kick someone",
+      "notMember": "{0} is not in the group",
+      "cantKickSuper": "{0} is a superadmin, I can't kick them",
+      "cantKickAdmin": "{0} is an admin, I can't kick them without superadmin rights",
+      "cantKickSelf": "I can't kick myself {0}",
+      "success": "Kicked {0}",
+      "error": "Failed to kick {0}: {1}"
+    },
+    "add": {
+      "desc": "Add a user to the group",
+      "noUser": "Mention or reply to a user to add",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to add someone",
+      "alreadyMember": "{0} is already in the group",
+      "success": "Added {0}",
+      "error": "Failed to add {0}: {1}"
+    },
+    "open": {
+      "desc": "Open the group for everyone to send messages",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to open the group",
+      "opened": "Group opened",
+      "openedFor": "Group opened for {0}",
+      "closedAfter": "Group closed after {0}",
+      "failed": "Failed to open the group"
+    },
+    "close": {
+      "desc": "Close the group so only admins can send messages",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to close the group",
+      "closed": "Group closed",
+      "closedFor": "Group closed for {0}",
+      "openedAfter": "Group opened after {0}",
+      "failed": "Failed to close the group"
+    },
+    "disappear": {
+      "desc": "Enable or disable disappearing messages",
+      "usage": "*Usage:*\n> disappear on <days> / disappear off",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to change disappearing messages",
+      "enabled": "Disappearing messages enabled for {0}",
+      "disabled": "Disappearing messages disabled",
+      "enabledText": "Disappearing messages enabled",
+      "disabledText": "Disappearing messages disabled",
+      "failed": "Failed to change disappearing messages settings"
+    },
+    "gsetting": {
+      "desc": "Update who can change group settings",
+      "usage": "*Usage:*\n> gsetting admin / gsetting all",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to change group settings",
+      "updated": "Group settings updated: {0}",
+      "failed": "Failed to update group settings"
+    },
+    "invite": {
+      "desc": "Get group invite link",
+      "notAllowed": "You don't have permission",
+      "success": "https://chat.whatsapp.com/{0}",
+      "failed": "Failed to get invite link",
+      "notAdmin": "Bot not admin"
+    },
+    "revoke": {
+      "desc": "Revoke group invite link",
+      "notAllowed": "You don't have permission",
+      "success": "Invite link revoked",
+      "notAdmin": "Bot not admin"
+    },
+    "delete": {
+      "desc": "Delete a message",
+      "noQuoted": "Reply to a message to delete",
+      "notAllowed": "You don't have permission"
+    },
+    "clear": {
+      "desc": "Clear all messages in chat",
+      "notAllowed": "You don't have permission",
+      "success": "Cleared",
+      "failed": "Failed to clear"
+    },
+    "ephemeral": {
+      "desc": "Send ephemeral message [1d |7d |90d] text",
+      "usage": "*Usage:*\n> {0}ephemeral [1d |7d |90d] <text>",
+      "noText": "Provide text to send"
+    },
+    "leave": {
+      "desc": "Make bot leave the current group"
+    },
+    "joinGroup": {
+      "desc": "Join group using invite link",
+      "sudoOnly": "Only sudo users can make bot join groups",
+      "noLink": "Provide group invite link",
+      "invalidLink": "Invalid group link",
+      "success": "Joined the group!",
+      "requestSent": "Requested to join the group!",
+      "failed": "Failed to join group"
+    },
+    "groupInfo": {
+      "desc": "Get group info from invite link or group ID",
+      "noLink": "Provide group invite link or group ID",
+      "invalidLink": "Invalid group link or invite code",
+      "notInGroup": "Bot is not in this group, cannot fetch details via group ID",
+      "template": "*GROUP INFORMATION*\n\n*Name:* {0}\n*JID:* {1}\n*Members:* {2}\n*Created:* {3}\n*Description:* {4}\n*Admins:* {5}\n*Super Admin:* {6}\n*Community:* {7}\n\n*Settings:*\n• {8}",
+      "noDesc": "No description",
+      "failed": "Failed to get group info: {0}"
+    },
+    "accept": {
+      "desc": "Accept join requests - use numbers or leave empty for all",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to accept join requests",
+      "noPending": "No pending join requests",
+      "noMatch": "No matching pending requests found",
+      "success": "{0} accepted",
+      "error": "{0}: {1}",
+      "failed": "Failed to process accept requests"
+    },
+    "reject": {
+      "desc": "Reject join requests - use numbers or leave empty for all",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "I need to be admin to reject join requests",
+      "noPending": "No pending join requests",
+      "noMatch": "No matching pending requests found",
+      "success": "{0} rejected",
+      "error": "{0}: {1}",
+      "failed": "Failed to process reject requests"
+    },
+    "requests": {
+      "desc": "Show pending join requests",
+      "notAllowed": "You don't have permission",
+      "failed": "Failed to get requests",
+      "empty": "No pending join requests",
+      "header": "*Pending Join Requests ({0}):*\n\n",
+      "usage": "*Usage:*\n> Use {0}accept +number or {0}reject +number\n> Use {0}accept or {0}reject to process all"
+    },
+    "sticker": {
+      "desc": "Convert an image or video into a sticker",
+      "reply_required": "Reply to a media"
+    },
+    "steal": {
+      "desc": "Steal a sticker and optionally set pack and author",
+      "reply_required": "Reply to a sticker"
+    },
+    "exif": {
+      "desc": "Get EXIF information from a sticker",
+      "no_data": "No EXIF data found",
+      "info": "*STICKER INFORMATION*\n\nPack: {0}\nAuthor: {1}\nPack ID: {2}\nEmojis: {3}"
+    },
+    "jid": {
+      "desc": "Get JID of a person or current chat"
+    },
+    "lid": {
+      "desc": "Get LID of a person or current chat",
+      "nouser": "No users found"
+    },
+    "num": {
+      "desc": "Get phone number with + prefix",
+      "nouser": "No users found"
+    },
+    "pfp": {
+      "desc": "Fetch user or group profile picture",
+      "invalid": "Invalid number, user, or group JID.",
+      "notFound": "_No profile picture found._"
+    },
+    "star": {
+      "desc": "Star a replied message",
+      "noQuoted": "Reply to a message to star it.",
+      "error": "Failed to star message: {0}"
+    },
+    "unstar": {
+      "desc": "Unstar a replied message",
+      "noQuoted": "Reply to a message to unstar it.",
+      "error": "Failed to unstar message: {0}"
+    },
+    "antilink": {
+      "desc": "Manage link protection",
+      "usage": "*Usage:* {0}antilink on/off | warn/delete/kick | allow/deny <links> | clear | info",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "Bot needs admin",
+      "enabled": "Antilink enabled",
+      "disabled": "Antilink disabled",
+      "action": "Action: {0}",
+      "links": "{0}: {1}",
+      "cleared": "Settings cleared",
+      "info": "Status: {0}\nAction: {1}\nAllowed: {2}\nDenied: {3}",
+      "invalid": "Invalid command",
+      "warning": "@{0} [{1}/{2}] Links forbidden",
+      "kickedLink": "@{0} removed for links",
+      "linkUsage": "{0}antilink {1} domain1.com,domain2.com"
+    },
+    "antiword": {
+      "desc": "Manage word filtering",
+      "usage": "*Usage:* {0}antiword on/off | warn/delete/kick | allow/deny <words> | clear | info",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "Bot needs admin",
+      "enabled": "Antiword enabled",
+      "disabled": "Antiword disabled",
+      "action": "Action: {0}",
+      "words": "{0}: {1}",
+      "cleared": "Settings cleared",
+      "info": "Status: {0}\nAction: {1}\nAllowed: {2}\nDenied: {3}",
+      "invalid": "Invalid command",
+      "warning": "@{0} [{1}/{2}] Words forbidden",
+      "kickedWord": "@{0} removed for words",
+      "wordUsage": "{0}antiword {1} word1,word2,word3"
+    },
+    "antism": {
+      "desc": "Manage status mention protection",
+      "usage": "*Usage:* {0}antism on/off | kick/warn/delete | info",
+      "notAllowed": "You don't have permission",
+      "botNotAdmin": "Bot needs admin",
+      "enabled": "Anti-StatusMention enabled",
+      "disabled": "Anti-StatusMention disabled",
+      "action": "Action: {0}",
+      "info": "Status: {0}\nAction: {1}",
+      "invalid": "Invalid command",
+      "warning": "@{0} [{1}/{2}] Hidden mentions forbidden",
+      "kicked": "@{0} removed for hidden mentions"
+    },
+    "ban": {
+      "desc": "Ban users from the group",
+      "unbanDesc": "Unban users from the group",
+      "whobanDesc": "Check ban details of a user",
+      "whounbanDesc": "Check unban history of a user",
+      "noUser": "Reply or mention a user",
+      "notAllowed": "Permission denied",
+      "botNotAdmin": "I need admin rights",
+      "cantBanBot": "Cannot ban the bot {0}",
+      "bannedPerm": "Banned {0}",
+      "bannedTemp": "{0} banned for {1}",
+      "unbanned": "Unbanned {0}",
+      "notBanned": "{0} is not banned",
+      "noBans": "No banned users found",
+      "listHeader": "*Banned Users:*\n",
+      "listItemPerm": "{0}. {1} (P)\n",
+      "listItemTemp": "{0}. {1} ({2})\n",
+      "whobanInfo": "*Ban Details: {0}*\nBy: {1}\nOn: {2}\n",
+      "whobanPerm": "Type: Permanent",
+      "whobanTemp": "Remaining: {0}\nTotal: {1}",
+      "whounbanInfo": "*Unban Details: {0}*\n",
+      "whounbanManual": "By: {0}\nOn: {1}\n",
+      "whounbanAuto": "Auto-unbanned: {0}\n",
+      "whounbanCurrently": "Status: Banned",
+      "whounbanNot": "Status: Free",
+      "neverUnbanned": "{0} has no unban history",
+      "cleared": "Wiped {0} ban records",
+      "noUnbans": "No unban history available",
+      "unbanListHeader": "*Unban History:*\n",
+      "unbanListItemManual": "{0}. {1} - By {2} ({3})\n",
+      "unbanListItemAuto": "{0}. {1} - Auto ({2})\n"
+    },
+    "tg": {
+      "desc": "Download Telegram stickers",
+      "reply_required": "Send a telegram sticker pack link",
+      "fetching": "Fetching stickers...",
+      "done": "Stickers Sent",
+      "failed": "failed to fetch stickers"
+    },
+    "cs": {
+      "desc": "Create sticker using sticker settings",
+      "reply_required": "Reply or attach an image",
+      "failed": "Sticker creation failed",
+      "error": "Error while processing sticker"
+    },
+    "spotify": {
+      "desc": "Download Spotify songs",
+      "usage": "*Usage:*\n> .spotify <link> or reply to a Spotify link",
+      "downloading": "Downloading song...",
+      "failed": "Failed to download song",
+      "invalid_url": "Invalid Spotify URL"
+    },
+    "instagram": {
+      "desc": "Download Instagram media or fetch user profile info",
+      "usage": "Usage: .insta <link> or .insta -s <username>",
+      "failed": "Failed to process request",
+      "invalid_url": "Invalid Instagram URL"
+    },
+    "facebook": {
+      "desc": "Download Facebook videos",
+      "usage": "*Usage:*\n> .fb <link> or reply to a Facebook link",
+      "failed": "Failed to download video",
+      "invalid_url": "Invalid Facebook URL"
+    },
+    "onwa": {
+      "desc": "Check WhatsApp numbers",
+      "usage": "*Usage:*\n> {0}onwa 919862717xxx",
+      "maxXAllowed": "Max 3 x allowed",
+      "tooManyNumbers": "Too many numbers",
+      "checked": "`Checked: {0}`",
+      "hasPfpBio": "`Has PFP & Bio:`",
+      "noPfpBio": "`No PFP & Bio:`",
+      "pfpNoBio": "`PFP & No Bio:`",
+      "noPfpNoBio": "`No PFP & No Bio:`",
+      "notOnWhatsApp": "`Not on WhatsApp:`",
+      "bioInfo": "{0}\nBIO: {1}\nBIO SET AT: {2}"
+    },
+    "pp": {
+      "desc": "Set profile icon",
+      "removed": "Icon removed",
+      "updated": "Icon updated",
+      "noMedia": "Reply to an image",
+      "downloadFail": "Download failed"
+    },
+    "fullpp": {
+      "desc": "Set full profile icon",
+      "removed": "Icon removed",
+      "noMedia": "Reply to an image",
+      "downloadFail": "Download failed",
+      "updated": "Icon updated"
+    },
+    "gInfo": {
+      "desc": "Shows group information via link or JID",
+      "sudoOnly": "Sudo only command",
+      "noInput": "Provide a link or JID",
+      "notInGroup": "Not in group",
+      "invalidLink": "_Invalid link",
+      "failed": "_Failed to fetch info",
+      "error": "Error: {0}",
+      "unknown": "Unknown",
+      "none": "None",
+      "yes": "Yes",
+      "no": "No",
+      "admins": "Admins",
+      "everyone": "Everyone",
+      "approval": "Approval",
+      "anyone": "Anyone",
+      "noDescription": "No description",
+      "settingMessages": "Messages: {0}",
+      "settingEdit": "Edit Info: {0}",
+      "settingJoin": "Join: {0}",
+      "settingAdd": "Add Members: {0}",
+      "infoTemplate": "*Group Info*\n\n*Name:* {0}\n*JID:* {1}\n*Members:* {2}\n*Created:* {3}\n*Admins:* {4}\n*SuperAdmins:* {5}\n*Community:* {6}\n\n*Settings:*\n• {7}\n\n*Description:*\n{8}"
+    },
+    "gpp": {
+      "desc": "Set group profile icon",
+      "removed": "Icon removed",
+      "updated": "Icon updated",
+      "noMedia": "Reply to an image",
+      "downloadFail": "Download failed",
+      "groupOnly": "Group only",
+      "notMember": "Bot not in group",
+      "notAdmin": "Bot must be admin",
+      "notAllowed": "Permission denied"
+    },
+    "gfullpp": {
+      "desc": "Set full group profile icon",
+      "groupOnly": "Group only",
+      "notAdmin": "Bot must be admin",
+      "notAllowed": "Permission denied",
+      "removed": "Icon removed",
+      "noMedia": "Reply to an image",
+      "downloadFail": "Download failed",
+      "updated": "Icon updated"
+    },
+    "gsubject": {
+      "desc": "Change group subject",
+      "updated": "Group subject updated",
+      "groupOnly": "This command only works in groups",
+      "notAdmin": "Bot is not an admin in this group",
+      "noText": "Provide a new subject",
+      "notAllowed": "Not allowed"
+    },
+    "gdesc": {
+      "desc": "Change group description",
+      "updated": "Group description updated",
+      "groupOnly": "This command only works in groups",
+      "notAdmin": "Bot is not an admin in this group",
+      "noText": "Provide a new description",
+      "notAllowed": "Not allowed"
+    },
+    "username": {
+      "desc": "Update bot profile name",
+      "noName": "Provide a name",
+      "updated": "Name updated to:\n```{0}```"
+    },
+    "userbio": {
+      "desc": "Update bot profile status/bio",
+      "noBio": "Provide a bio/status",
+      "updated": "Bio updated to:\n```{0}```"
+    },
+    "allgids": {
+      "desc": "List all groups the bot is in with their JIDs",
+      "empty": "No groups found",
+      "unnamed": "Unnamed"
+    },
+    "tagall": {
+      "desc": "Mention all participants",
+      "format": "> {0}. @{1}",
+      "header": "*EVERYONE:*\n",
+      "groupOnly": "Group only",
+      "notAllowed": "Not allowed"
+    },
+    "admins": {
+      "desc": "Mention all admins/superadmins",
+      "empty": "No admins found",
+      "format": "> @{1}",
+      "header": "*ADMINS:*\n",
+      "groupOnly": "Group only"
+    },
+    "nonadmins": {
+      "desc": "Mention all non-admins",
+      "empty": "No non-admins found",
+      "format": "> @{1}",
+      "header": "*MEMBERS:*\n",
+      "groupOnly": "Group only",
+      "notAllowed": "Not allowed"
+    },
+    "tag": {
+      "desc": "Hidden mention in any message",
+      "groupOnly": "Group only",
+      "notAllowed": "Not allowed"
+    },
+    "active": {
+      "desc": "View message activity stats",
+      "help": "*Active Usage:*\n> {0}active — group leaderboard or DM summary\n> {0}active @user — specific user stats\n> {0}active @user1 @user2 — compare multiple users\n> {0}active [reply to a message] — reply to see that user's stats",
+      "noActivity": "No activity recorded yet.",
+      "leaderHeader": "*Group Activity*\n{0} members\n\n",
+      "dmHeader": "*Activity — DM*\n\n",
+      "entry": "{0}. {1} — *{2} msgs*\n{3}\n> Last seen: {4}",
+      "last": "Last: {0}"
+    },
+    "inactive": {
+      "desc": "Show inactive members ranked by last message",
+      "help": "*Inactive Usage:*\n> {0}inactive — list all inactive members\n> {0}inactive 7 — members inactive for 7+ days\n> {0}inactive 2 — members inactive for 2+ days",
+      "groupOnly": "This command only works in groups.",
+      "none": "No inactive members found.",
+      "noneDays": "No members inactive for {0}+ days.",
+      "header": "*Inactive Members*\n{0} members\n\n",
+      "headerDays": "*Inactive Members ({0}+ days)*\n{1} members\n\n",
+      "entry": "{0}. {1} — {2}d ago\n> Last: {3}"
+    },
+    "track": {
+      "desc": "Track incoming raw messages with basic or advanced mode",
+      "started": "Tracking {0} messages",
+      "completed": "Tracking completed",
+      "invalid": "Invalid count",
+      "log": "TRACK {0}/{1}",
+      "finished": "Tracking completed: {0}",
+      "usage": "Usage: .track [a|b] <count>\na = advance, b = basic"
+    },
+    "log": {
+      "desc": "Debug message structure"
+    },
+    "pinterest": {
+      "desc": "Pinterest downloader with queue",
+      "usage": "*Usage:*\n> {0}pt <mode> <amount> <query>\n> Modes: i|s|add|go|stop",
+      "invalid_mode": "Invalid mode",
+      "no_query": "Provide query",
+      "searching": "Sending {0} {1}",
+      "no_results": "No results",
+      "failed": "Fetch failed",
+      "stopped": "Stopped. Sent {0}/{1}",
+      "no_active": "No active process",
+      "no_api": "PIN_API not configured",
+      "backup_no_link": "Backup can't handle links. Use API",
+      "add_usage": "*Usage:*\n> {0}pt add [i/s] [count] <query1>,<query2>",
+      "add_fetching": "Searching: {0}",
+      "add_done": "Added {0} links",
+      "add_failed": "{0}: No results",
+      "add_error": "{0}: {1}",
+      "queue_empty": "Queue empty",
+      "queue_start": "Sending {0} {1}",
+      "queue_done": "Sent {0}",
+      "no_links": "No valid links found in file",
+      "file_done": "Processed {0} items from file"
+    },
+    "ssize": {
+      "desc": "View or update sticker crop/type settings",
+      "current": "Sticker Settings:\n{0}",
+      "updated": "Updated:\n{0}",
+      "failed": "Failed:\n{0}",
+      "no_updates": "No valid updates applied",
+      "invalid_index": "{0} → Invalid index or missing value",
+      "invalid_ratio": "Use 1:1 or 0",
+      "invalid_placement": "Must be 0, 1, or 2", 
+      "invalid_type": "Must be 0, circle, or rounded"
+    },
+    "view": {
+      "desc": "Reveal view-once message",
+      "reply_vv": "Reply to a view-once media"
+    },
+    "save": {
+      "desc": "Save media to bot owner",
+      "reply_required": "Reply to a media message"
+    },
+    "forward": {
+      "desc": "Forwards messages.",
+      "reply_required": "Reply to a message"
+    },
+    "toimg": {
+      "desc": "Convert static sticker to image",
+      "reply_required": "Reply to a non-animated sticker",
+      "download_failed": "Failed to download sticker",
+      "conversion_failed": "Conversion failed"
+    },
+    "tomp4": {
+      "desc": "Convert animated sticker to MP4",
+      "reply_required": "Reply to an animated sticker",
+      "download_failed": "Failed to download sticker",
+      "conversion_failed": "Failed to convert the sticker to MP4"
+    },
+    "reboot": {
+      "desc": "Restart the bot",
+      "reboot": "Rebooting..."
+    },
+    "update": {
+      "desc": "Update the bot",
+      "available": "*Update available:*\n> Current: `{0}`\n> Latest: `{1}`",
+      "upToDate": "*Up to date:*\n> Current: `{0}`",
+      "commits": "*Recent commits:*\n{0}",
+      "updating": "Updating to latest...",
+      "updatingTo": "Updating to {0}...",
+      "updated": "Updated. Restarting...",
+      "failed": "Update failed: {0}"
+    },
+    "plugin": {
+      "desc": "Install plugin from gist URL or get plugin info",
+      "replyOrAttach": "Reply or attach gist",
+      "notFound": "Plugin with command, alias, or filename '{0}' not found",
+      "installed": "Plugin installed as {0}\nCommand(s): {1}",
+      "validationFailed": "*{0}:*\n{1}",
+      "installedMulti": "*Installed {0} plugin(s):*\n{1}",
+      "failedMulti": "*Failed to install {0} plugin(s):*\n{1}",
+      "pluginItem": "{0}. {1}\n> Command(s): {2}\n\n",
+      "failedItem": "{0}. {1}\n> {2}\n{3}\n"
+    },
+    "plugout": {
+      "desc": "List installed plugins or remove plugins",
+      "provide": "Provide a command, alias, or filename to remove",
+      "removed": "Plugin {0} removed",
+      "removedMulti": "Removed {0} plugin(s):\n{1}",
+      "failedMulti": "Failed to remove {0} plugin(s):\n{1}",
+      "item": "{0}. {1}\n"
+    },
+    "reload": {
+      "desc": "Reload installed plugin(s) from their source gist",
+      "provide": "Provide a command, alias, or filename to reload",
+      "done": "Plugin {0} reloaded\nCommand(s): {1}",
+      "doneMulti": "*Reloaded {0} plugin(s):*\n{1}"
+    },
+    "bass": {
+      "desc": "Bass boost effect",
+      "reply_required": "Reply to an audio"
+    },
+    "deep": {
+      "desc": "Deep voice effect",
+      "reply_required": "Reply to an audio"
+    },
+    "slow": {
+      "desc": "Slow down audio",
+      "reply_required": "Reply to an audio"
+    },
+    "fast": {
+      "desc": "Speed up audio",
+      "reply_required": "Reply to an audio"
+    },
+    "reverse": {
+      "desc": "Reverse audio",
+      "reply_required": "Reply to an audio"
+    },
+    "chipmunk": {
+      "desc": "Chipmunk voice effect",
+      "reply_required": "Reply to an audio"
+    },
+    "echo": {
+      "desc": "Echo effect",
+      "reply_required": "Reply to an audio"
+    },
+    "robot": {
+      "desc": "Robot voice effect",
+      "reply_required": "Reply to an audio"
+    },
+    "nightcore": {
+      "desc": "Nightcore effect",
+      "reply_required": "Reply to an audio"
+    },
+    "earrape": {
+      "desc": "Earrape effect",
+      "reply_required": "Reply to an audio"
+    },
+    "tremolo": {
+      "desc": "Tremolo effect",
+      "reply_required": "Reply to an audio"
+    },
+    "underwater": {
+      "desc": "Underwater effect",
+      "reply_required": "Reply to an audio"
+    },
+    "tovn": {
+      "desc": "Convert audio to voice note",
+      "reply_required": "Reply to an audio"
+    },
+    "crop": {
+      "desc": "Crop video or image to desired dimensions",
+      "reply_required": "Reply to video or image",
+      "failed_info": "Failed to get info",
+      "failed_download": "Failed to download",
+      "failed": "Crop failed"
+    },
+    "resize": {
+      "desc": "Resize video or image",
+      "reply_required": "Reply to video or image",
+      "usage": "Usage: .resize -50% | +20% | x512 | 512x | 720x512",
+      "failed": "Resize failed"
+    },
+    "rotate": {
+      "desc": "Rotate video or image",
+      "reply_required": "Reply to video or image",
+      "usage": "Usage: .rotate 90 | -90 | 180",
+      "failed": "Rotation failed"
+    },
+    "calculate": {
+      "desc": "Advanced calculator",
+      "usage": "*Usage:*\n> {0}calc 2+2 or {0}calc √16 or {0}calc 2^3",
+      "result": "*Calculator*\n\n{0} = {1}"
+    },
+    "discount": {
+      "desc": "Discount calculator",
+      "usage": "*Usage:*\n> {0}discount 500 20",
+      "result": "*Discount Calculator*\n\nOriginal: {0}\nDiscount: {1}%\nSaved: {2}\nFinal: {3}"
+    },
+    "percentage": {
+      "desc": "Percentage calculator", 
+      "usage": "*Usage:*\n> {0}percentage 500 120",
+      "result": "*Percentage Calculator*\n\n{0} of {1} = {2}%"
+    },
+    "tomp3": {
+      "desc": "Convert video/audio to MP3 with metadata",
+      "noMedia": "Reply to a video or audio file",
+      "failed": "Failed to process audio"
+    },
+    "ws": {
+      "desc": "Create WhatsApp chat screenshot",
+      "noText": "Reply to a message"
+    },
+    "translate": {
+      "desc": "Instant translation",
+      "no_text": "Provide text or reply to a message",
+      "no_target": "Provide text to translate"
+    },
+    "code": {
+      "desc": "Send syntax-highlighted code",
+      "usage": "> `.code` <code>\n> `.code js` <code>\n> `.code \\`\\`\\`js\\n<code>\\`\\`\\``\n> `.code <js> <code>`\n> Reply to file or code message\n> Flags: `-o META_AI` `-f` `-s 2`",
+      "no_code": "No code found after language tag",
+      "txt_lang": "Text file — add language: `.code js`",
+      "unknown_ext": "Unknown .{0} — add language: `.code js`",
+      "add_lang": "Add language: `.code js`",
+      "fence_lang": "Add language in fence: ` ```js `"
+    },
+    "table": {
+      "desc": "Send AI table message",
+      "usage": "> `.table` <data>\n> Mix text and tables using `---` as separator\n> Text: start with `text:` or any line without `|`\n> Table: `Header1|Header2\\nRow1|Row2`\n> Flags: `-o META_AI` `-f` `-s 2`",
+      "no_content": "No valid content found"
+    },
+    "antidelete": {
+      "desc": "Configure auto-delete message forwarding",
+      "help": "*Anti Delete*\n\n*Flag order: [to] [from] [type] [sender]*\n\n*1. Destination (to) — where to forward:*\n> -h = here (this chat, where command is run)\n> -o = own (bot DM)\n> jid = specific chat\n> jid1,jid2 = multiple destinations\n\n*2. Source (from) — which chats to watch:*\n> jid = specific chat (2nd positional token)\n> jid1,jid2 = multiple sources\n> empty = all chats\n\n*3. Type filter:*\n> -gm = groups only\n> -pm = DMs only\n> -g = all (default)\n\n*4. Sender filter (last):*\n> -f @user = only from this person\n> -fi @user = ignore this person\n> -f @u1 @u2 = multiple users\n\n*5. Anti status delete:*\n> {0}antidelete status on/off\n\n*Examples:*\n> {0}antidelete -h\n> {0}antidelete -o -gm\n> {0}antidelete jid1,jid2\n> {0}antidelete jid1 jid2,jid3\n> {0}antidelete -h -gm -f @user\n> {0}antidelete on / off\n> {0}antidelete status on/off ",
+      "view": "*Anti Delete*\n> Active: {0}\n> To: {1}\n> Filter: {2}\n> From: {3}\n> Sender: {4}\n> Status msgs: {5}",
+      "updated": "*Updated*\n> To: {0}\n> Filter: {1}\n> From: {2}",
+      "updatedSender": "*Updated*\n> To: {0}\n> Filter: {1}\n> From: {2}\n> Sender: {3}",
+      "on": "*Updated*\n> Active: yes",
+      "off": "*Updated*\n> Active: no",
+      "statusOn": "*Updated*\n> Status msgs: on",
+      "statusOff": "*Updated*\n> Status msgs: off",
+      "statusUsage": "Specify on or off.\n> {0}antidelete status on\n> {0}antidelete status off",
+      "invalidFlags": "Invalid flag(s): {0}\nSee {1}antidelete help"
+    },
+    "access": {
+      "scope_global": "globally (all chats)",
+      "scope_here":   "in this chat",
+      "target_chat":  "this chat (everyone)"
+    },
+    "allow": {
+      "hint": "Use `{0}{1} help` to see all usage options.",
+      "desc": "Grant access to a user or chat",
+      "usage": "*Allow — Usage:*\n\n*By user:*\n> `{0}allow @user ping,tag` — specific commands, this chat\n> `{0}allow -g @user ping,tag` — specific commands, all chats\n> `{0}allow @user *` — all commands, this chat\n> `{0}allow -g @user *` — all commands, globally\n> `{0}allow @user type:media` — all media-type commands\n> `{0}allow -g @user type:media` — media-type globally\n\n*Chat-wide (everyone):*\n> `{0}allow -h` — allow everyone in this chat (*)\n> `{0}allow -h ping,tag` — allow everyone specific commands\n> `{0}allow -g -h` — allow this chat globally\n\n*Manage:*\n> `{0}allow list` — all allow rules\n> `{0}allow list here` — allow rules for this chat\n> `{0}allow clear` — wipe all allow rules\n> `{0}allow clear @user` — wipe all rules for that user\n> `{0}allow clear here` — wipe allow rules for this chat\n\n_Flags: -h = this chat  -g = global_\n_Patterns: * = all,  type:X = category_",
+      "noTarget": "No target found. Use @user, reply to a user, or -h (this chat). See `{0}allow help`.",
+      "success": "Allowed {0} to use `{1}` {2}.",
+      "cleared": "All allow rules cleared.",
+      "cleared_here": "Allow rules for this chat cleared.",
+      "cleared_user": "All rules for {0} cleared.",
+      "empty": "No allow rules found."
+    },
+    "deny": {
+      "hint": "Use `{0}{1} help` to see all usage options.",
+      "desc": "Block access for a user or chat",
+      "usage": "*Deny — Usage:*\n\n*By user:*\n> `{0}deny @user ping,tag` — specific commands, this chat\n> `{0}deny -g @user ping,tag` — specific commands, all chats\n> `{0}deny @user *` — all commands, this chat\n> `{0}deny -g @user *` — all commands, globally\n> `{0}deny @user type:media` — all media-type commands\n> `{0}deny -g @user type:media` — media-type globally\n\n*Chat-wide (everyone):*\n> `{0}deny -h` — deny everyone in this chat (*)\n> `{0}deny -h ping,tag` — deny everyone specific commands\n> `{0}deny -g -h` — deny this chat globally\n\n*Manage:*\n> `{0}deny list` — all deny rules\n> `{0}deny list here` — deny rules for this chat\n> `{0}deny clear` — wipe all deny rules\n> `{0}deny clear @user` — wipe all rules for that user\n> `{0}deny clear here` — wipe deny rules for this chat\n\n_Flags: -h = this chat  -g = global_\n_Patterns: * = all,  type:X = category_",
+      "noTarget": "No target found. Use @user, reply to a user, or -h (this chat). See `{0}deny help`.",
+      "success": "Denied {0} from `{1}` {2}.",
+      "cleared": "All deny rules cleared.",
+      "cleared_here": "Deny rules for this chat cleared.",
+      "cleared_user": "All rules for {0} cleared.",
+      "empty": "No deny rules found."
+    },
+    "yt": {
+      "desc": "YouTube downloader and search",
+      "usage": ".yt -v <link>    video\n.yt -a <link>    audio\n.yt -s <query>   search\n.yt -d <link>    details",
+      "downloading_audio": "Downloading audio...",
+      "downloading_video": "Downloading video...",
+      "no_results": "No results found.",
+      "unknown_flag": "Unknown flag. Use -v, -a, -s or -d.",
+      "failed": "Failed: {0}",
+      "details": "*{0}*\n\nChannel  : {1}\nDuration : {2}\nViews    : {3}\nLikes    : {4}\n\n{5}"
+    },
+    "play": {
+      "desc": "Search and play audio from YouTube",
+      "usage": "Example: {0}play yellow coldplay",
+      "searching": "Searching for *{0}*...",
+      "not_found": "No results found for that query.",
+      "failed": "Failed to play: {0}"
+    },
+    "welcome": {
+      "desc": "Set or manage welcome message",
+      "usage": "*Usage:*\n> {0}welcome on/off/clear/info\n> {0}welcome set <text>\n\n*Variables:*\n> &mention  &groupname  &groupdescription\n> &totalmembers  &time  &date  &day\n> &image  (reply to image)\n> &video  (reply to video)\n> &audio  (reply to audio — sent as voice note)\n> &grouppicture\n\n*Example:*\n> {0}welcome set Welcome &mention to &groupname",
+      "botNotAdmin": "Bot needs admin",
+      "notAllowed": "Not allowed",
+      "set": "Welcome set:\n> {0}",
+      "cleared": "Welcome cleared",
+      "enabled": "Welcome enabled",
+      "disabled": "Welcome disabled",
+      "noConfig": "No welcome set",
+      "replyImage": "Reply to an image to use &image",
+      "replyVideo": "Reply to a video to use &video",
+      "replyAudio": "Reply to an audio to use &audio",
+      "mediaFail": "Failed to save media",
+      "info": "Status: {0}\nText: {1}\nMedia: {2}"
+    },
+    "goodbye": {
+      "desc": "Set or manage goodbye message",
+      "usage": "*Usage:*\n> {0}goodbye on/off/clear/info\n> {0}goodbye set <text>\n\n*Variables:*\n> &mention  &groupname  &groupdescription\n> &totalmembers  &time  &date  &day\n> &image  (reply to image)\n> &video  (reply to video)\n> &audio  (reply to audio — sent as voice note)\n> &grouppicture\n\n*Example:*\n> {0}goodbye set Goodbye &mention, we'll miss you",
+      "botNotAdmin": "Bot needs admin",
+      "notAllowed": "Not allowed",
+      "set": "Goodbye set:\n> {0}",
+      "cleared": "Goodbye cleared",
+      "enabled": "Goodbye enabled",
+      "disabled": "Goodbye disabled",
+      "noConfig": "No goodbye set",
+      "replyImage": "Reply to an image to use &image",
+      "replyVideo": "Reply to a video to use &video",
+      "replyAudio": "Reply to an audio to use &audio",
+      "mediaFail": "Failed to save media",
+      "info": "Status: {0}\nText: {1}\nMedia: {2}"
+    }
+  }
+}

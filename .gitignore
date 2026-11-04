@@ -1,0 +1,13 @@
+package-lock.json
+plugins/test.js
+node_modules/
+lib/db/*.db
+lib/db/*.db-shm
+lib/db/*.db-wal
+lib/db/*.db-journal
+config.env
+*.test.js
+session/
+test.js
+backup/
+test/
