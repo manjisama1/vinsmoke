@@ -29,7 +29,7 @@
 ```bash
 git clone https://github.com/manjisama1/vinsmoke.git
 cd vinsmoke
-npm install
+SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install
 cp config.env.example config.env
 ```
 

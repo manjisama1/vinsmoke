@@ -235,7 +235,7 @@
     },
     "sticker": {
       "desc": "Convert an image or video into a sticker",
-      "reply_required": "Reply to a media"
+      "reply_required": "Reply to an image or video"
     },
     "steal": {
       "desc": "Steal a sticker and optionally set pack and author",

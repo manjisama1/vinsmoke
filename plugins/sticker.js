@@ -16,17 +16,28 @@ import fs from 'fs';
 
 
 Command({
-    pattern: 'sticker',
+    pattern: 'sticker ?(.*)',
     aliases: ['s', 'skt', 'skr', 'sti'],
     desc: lang.plugins.sticker.desc,
     type: 'sticker',
-}, async (message) => {
-    if (!message.hasMedia && !message.quoted?.hasMedia)
-        return message.send(lang.plugins.sticker.reply_required);
-
+}, async (message, match) => {
+    const { quoted } = message;
+    const own = message.image || message.video || message.gif || message.document?.image;
+    const src = own ? message : quoted;
+    const ok = src?.image || src?.video || src?.gif || src?.document?.image;
+    if (!ok) return message.send(lang.plugins.sticker.reply_required);
+    const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
+    if (wantAud && (!src.video || src.gif)) return message.send(lang.plugins.sticker.video_required);
     const stickerBuffer = await sticker(message.raw);
     if (!stickerBuffer) return message.send(lang.plugins.sticker.reply_required);
-
+    if (!wantAud) return message.send({ sticker: stickerBuffer });
+    const audio = await src.download('buffer');
+    const sent = audio ? await message.send({
+        sticker: stickerBuffer,
+        audio,
+    }).catch(() => null) : null;
+    if (sent) return;
+    await message.send(lang.plugins.sticker.no_audio);
     await message.send({ sticker: stickerBuffer });
 });
 
@@ -37,16 +48,18 @@ Command({
     desc: lang.plugins.steal.desc,
     type: 'sticker',
 }, async (message, match) => {
-    if (!message.sticker && !message.quoted?.sticker)
-        return message.send(lang.plugins.steal.reply_required);
-
-    const parts = match?.trim().split(',').map(x => x?.trim() || undefined) || [];
-    const [pack, author] = parts;
-
+    const src = message.sticker ? message : message.quoted;
+    if (!src?.sticker) return message.send(lang.plugins.steal.reply_required);
+    const [pack, author] = match?.trim().split(',').map(x => x?.trim() || undefined) || [];
     const stickerBuffer = await sticker(message.raw, pack, author);
     if (!stickerBuffer) return message.send(lang.plugins.steal.reply_required);
-
-    await message.send({ sticker: stickerBuffer });
+    const audio = src.isAudioSticker ? await src.download('buffer', { audio: true }) : null;
+    if (!audio) return message.send({ sticker: stickerBuffer });
+    const sent = await message.send({
+        sticker: stickerBuffer,
+        audio,
+    }).catch(() => null);
+    if (!sent) await message.send({ sticker: stickerBuffer });
 });
 
 
@@ -103,16 +116,26 @@ Command({
 
 
 Command({
-    pattern: 'cs',
+    pattern: 'cs ?(.*)',
     aliases: ['cropsticker'],
     desc: lang.plugins.cs.desc,
-    type: 'sticker'
-}, async (message) => {
+    type: 'sticker',
+}, async (message, match) => {
     try {
+        const own = message.image || message.video || message.gif || message.document?.image;
+        const src = own ? message : message.quoted;
+        const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
+        if (wantAud && (!src?.video || src.gif)) return message.send(lang.plugins.cs.video_required);
         const stickerBuffer = await cropSticker(message.raw);
-
         if (!stickerBuffer) return message.send(lang.plugins.cs.reply_required);
-
+        if (!wantAud) return message.send({ sticker: stickerBuffer });
+        const audio = await src.download('buffer');
+        const sent = audio ? await message.send({
+            sticker: stickerBuffer,
+            audio,
+        }).catch(() => null) : null;
+        if (sent) return;
+        await message.send(lang.plugins.cs.no_audio);
         await message.send({ sticker: stickerBuffer });
     } catch (err) {
         console.error('CS error:', err);
@@ -132,7 +155,7 @@ Command({
     let imagePath = null;
     try {
         const senderName = message.quoted?.name || message.name || 'User';
-        const timeText   = formatTime(message.quoted?.timestamp || message.timestamp);
+        const timeText   = await formatTime(message.quoted?.timestamp || message.timestamp);
         const senderJid  = message.quoted?.sender || message.sender;
 
         let profilePicUrl;

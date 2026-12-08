@@ -178,22 +178,7 @@ Command({
     }
 });
 
-Command({
-    pattern: 'view',
-    aliases: ['vv'],
-    desc: lang.plugins.view.desc,
-    type: 'media'
-}, async (message) => {
-    const { quoted } = message;
-    if (!quoted?.viewOnce) return message.send(lang.plugins.view.reply_vv);
-    const clean = (obj) => {
-        if (!obj || typeof obj !== 'object') return;
-        delete obj.viewOnce;
-        Object.values(obj).forEach(clean);
-    };
-    clean(quoted);
-    await message.send({ forward: quoted });
-});
+
 
 
 Command({

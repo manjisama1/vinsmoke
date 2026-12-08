@@ -18,8 +18,8 @@ Command({
     if (!raw || cmd === 'help') return message.send(L.usage.format(config.PREFIX));
 
     if (cmd === 'on') {
-        const cur = getConfig(gid, 'welcome') ?? {};
-        setConfig(gid, 'welcome', {
+        const cur = await getConfig(gid, 'welcome') ?? {};
+        await setConfig(gid, 'welcome', {
             text:      cur.text      ?? 'Welcome &mention',
             mediaType: cur.mediaType ?? null,
             mediaPath: cur.mediaPath ?? null,
@@ -29,8 +29,8 @@ Command({
     }
 
     if (cmd === 'off') {
-        const cur = getConfig(gid, 'welcome') ?? {};
-        setConfig(gid, 'welcome', { ...cur, enabled: false });
+        const cur = await getConfig(gid, 'welcome') ?? {};
+        await setConfig(gid, 'welcome', { ...cur, enabled: false });
         return message.send(L.disabled);
     }
 
@@ -41,7 +41,7 @@ Command({
     }
 
     if (cmd === 'info') {
-        const cur = getConfig(gid, 'welcome');
+        const cur = await getConfig(gid, 'welcome');
         if (!cur) return message.send(L.noConfig);
         return message.send(L.info.format(cur.enabled ? 'ON' : 'OFF', cur.text, cur.mediaType ?? 'none'));
     }
@@ -53,7 +53,7 @@ Command({
 
     if (mv === '&grouppicture') {
         clearMedia(gid, 'welcome');
-        setConfig(gid, 'welcome', { text, enabled: true, mediaType: 'grouppicture', mediaPath: null });
+        await setConfig(gid, 'welcome', { text, enabled: true, mediaType: 'grouppicture', mediaPath: null });
         return message.send(L.set.format(text));
     }
 
@@ -69,11 +69,11 @@ Command({
         const saved = await saveMedia(message, gid, 'welcome');
         if (!saved) return message.send(L.mediaFail);
 
-        setConfig(gid, 'welcome', { text, enabled: true, ...saved });
+        await setConfig(gid, 'welcome', { text, enabled: true, ...saved });
         return message.send(L.set.format(text));
     }
 
-    setConfig(gid, 'welcome', { text, enabled: true, mediaType: null, mediaPath: null });
+    await setConfig(gid, 'welcome', { text, enabled: true, mediaType: null, mediaPath: null });
     return message.send(L.set.format(text));
 });
 
@@ -95,7 +95,7 @@ Command({
 
     if (cmd === 'on') {
         const cur = getConfig(gid, 'goodbye') ?? {};
-        setConfig(gid, 'goodbye', {
+        await setConfig(gid, 'goodbye', {
             text:      cur.text      ?? 'Goodbye &mention',
             mediaType: cur.mediaType ?? null,
             mediaPath: cur.mediaPath ?? null,
@@ -106,7 +106,7 @@ Command({
 
     if (cmd === 'off') {
         const cur = getConfig(gid, 'goodbye') ?? {};
-        setConfig(gid, 'goodbye', { ...cur, enabled: false });
+        await setConfig(gid, 'goodbye', { ...cur, enabled: false });
         return message.send(L.disabled);
     }
 
@@ -129,7 +129,7 @@ Command({
 
     if (mv === '&grouppicture') {
         clearMedia(gid, 'goodbye');
-        setConfig(gid, 'goodbye', { text, enabled: true, mediaType: 'grouppicture', mediaPath: null });
+        await setConfig(gid, 'goodbye', { text, enabled: true, mediaType: 'grouppicture', mediaPath: null });
         return message.send(L.set.format(text));
     }
 
@@ -145,10 +145,10 @@ Command({
         const saved = await saveMedia(message, gid, 'goodbye');
         if (!saved) return message.send(L.mediaFail);
 
-        setConfig(gid, 'goodbye', { text, enabled: true, ...saved });
+        await setConfig(gid, 'goodbye', { text, enabled: true, ...saved });
         return message.send(L.set.format(text));
     }
 
-    setConfig(gid, 'goodbye', { text, enabled: true, mediaType: null, mediaPath: null });
+    await setConfig(gid, 'goodbye', { text, enabled: true, mediaType: null, mediaPath: null });
     return message.send(L.set.format(text));
 });

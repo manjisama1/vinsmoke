@@ -15,9 +15,9 @@ const logger = {
 };
 
 const has = (cmd) => {
-  try {
-    execSync(os.platform() === 'win32' ? `where ${cmd}` : `which ${cmd}`, { stdio: 'ignore' });
-    return true;
+  try { 
+    execSync(os.platform() === 'win32' ? `where ${cmd}` : `which ${cmd}`, { stdio: 'ignore' }); 
+    return true; 
   } catch { return false; }
 };
 
@@ -61,27 +61,27 @@ const cleanStart = async () => {
 
   if (!fs.existsSync('config.env')) {
     const cfg = `# --- SESSION CONFIG ---
-    SESSION_ID=null
-    QR=true
-    BOT_NUM=null
+SESSION_ID=null
+QR=true
+BOT_NUM=null
 
-    # --- BOT SETTINGS ---
-    PREFIX=.
-    BOT_MODE=private
-    BOT_LANG=en
-    TIMEZONE=Asia/Kolkata
+# --- BOT SETTINGS ---
+PREFIX=.
+BOT_MODE=private
+BOT_LANG=en
+TIMEZONE=Asia/Kolkata
 
-    # --- AUTOMATION ---
-    AUTO_READ=false
-    AUTO_STATUS_READ=false
-    ALWAYS_ONLINE=false
+# --- AUTOMATION ---
+AUTO_READ=false
+AUTO_STATUS_READ=false
+ALWAYS_ONLINE=false
 
-    # --- CUSTOMIZATION ---
-    REACT=⌛
-    STICKER_PACK=manji • •,• 💗
-    WARN=3
-    SUDO=null
-    ADMIN_VALUE=false`;
+# --- CUSTOMIZATION ---
+REACT=⌛
+STICKER_PACK=manji • •,• 💗
+WARN=3
+SUDO=null
+ADMIN_VALUE=false`;
     fs.writeFileSync('config.env', cfg);
     logger.success('Config generated (clean structure)');
   }
