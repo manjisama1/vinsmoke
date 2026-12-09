@@ -1,3 +1,4 @@
+/*
 import { Command, Youtube, config, tempDir, lang } from '../lib/index.js';
 import fs from 'fs/promises';
 
@@ -97,3 +98,4 @@ if (!search?.length) {
         await status?.delete?.().catch(() => {});
     }
 });
+*/
