@@ -2,6 +2,7 @@ import {
     Command,
     sticker,
     cropSticker,
+    smartAudio,
     addExif,
     exif,
     tgStk,
@@ -31,11 +32,12 @@ Command({
     const stickerBuffer = await sticker(message.raw);
     if (!stickerBuffer) return message.send(lang.plugins.sticker.reply_required);
     if (!wantAud) return message.send({ sticker: stickerBuffer });
-    const audio = await src.download('buffer');
+    const video = await src.download('buffer');
+    const audio = video ? await smartAudio(video) : null;
     const sent = audio ? await message.send({
         sticker: stickerBuffer,
-        audio,
-    }).catch(() => null) : null;
+        sound: audio,
+    }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
     if (sent) return;
     await message.send(lang.plugins.sticker.no_audio);
     await message.send({ sticker: stickerBuffer });
@@ -57,8 +59,8 @@ Command({
     if (!audio) return message.send({ sticker: stickerBuffer });
     const sent = await message.send({
         sticker: stickerBuffer,
-        audio,
-    }).catch(() => null);
+        sound: audio,
+    }).catch((e) => { console.error('Sound send error:', e); return null; });
     if (!sent) await message.send({ sticker: stickerBuffer });
 });
 
@@ -129,11 +131,12 @@ Command({
         const stickerBuffer = await cropSticker(message.raw);
         if (!stickerBuffer) return message.send(lang.plugins.cs.reply_required);
         if (!wantAud) return message.send({ sticker: stickerBuffer });
-        const audio = await src.download('buffer');
+        const video = await src.download('buffer');
+        const audio = video ? await smartAudio(video) : null;
         const sent = audio ? await message.send({
             sticker: stickerBuffer,
-            audio,
-        }).catch(() => null) : null;
+            sound: audio,
+        }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
         if (sent) return;
         await message.send(lang.plugins.cs.no_audio);
         await message.send({ sticker: stickerBuffer });

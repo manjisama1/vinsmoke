@@ -478,21 +478,6 @@ Command({
 
 
 Command({
-    pattern: 'clear',
-    desc: lang.plugins.clear.desc,
-    type: 'group',
-}, async (message, _, manji) => {
-    if (!message.fromMe) return await message.send(lang.plugins.clear.notAllowed);
-    try {
-        await message.delete(message.raw);
-        await manji.clearChat(message.chat, message.raw);
-    } catch {
-        await message.send(lang.plugins.clear.failed);
-    }
-});
-
-
-Command({
     pattern: 'ephemeral ?(.*)',
     desc: lang.plugins.ephemeral.desc,
     type: 'group',

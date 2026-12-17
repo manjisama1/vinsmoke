@@ -173,12 +173,6 @@
       "noQuoted": "Please reply to the message you want to delete.",
       "notAllowed": "You do not have permission to use this command."
     },
-    "clear": {
-      "desc": "Clear all messages in the chat",
-      "notAllowed": "You do not have permission to use this command.",
-      "success": "The chat has been cleared.",
-      "failed": "Unable to clear the chat."
-    },
     "ephemeral": {
       "desc": "Send an ephemeral message [1d |7d |90d] text",
       "usage": "*Usage:*\n> {0}ephemeral [1d |7d |90d] <text>",
@@ -840,6 +834,40 @@
       "replyAudio": "Please reply to an audio message to use &audio.",
       "mediaFail": "Unable to save the media.",
       "info": "*Status:* {0}\n*Text:* {1}\n*Media:* {2}"
+    },
+        "disappear": {
+      "desc": "Set disappearing messages",
+      "usage": "Usage: .disappear 1|7|90|off [number]",
+      "on": "Disappearing messages set to {0} day(s).",
+      "off": "Disappearing messages turned off.",
+      "error": "Failed: {0}"
+    },
+    "archive": {
+      "desc": "Archive or unarchive a chat",
+      "usage": "Usage: .archive on|off [number]",
+      "on": "The chat has been archived.",
+      "off": "The chat has been unarchived.",
+      "error": "Failed: {0}"
+    },
+    "chatmute": {
+      "desc": "Mute or unmute a chat",
+      "usage": "Usage: .chatmute 8h|1w|always|off [number]",
+      "on": "The chat has been muted ({0}).",
+      "off": "The chat has been unmuted.",
+      "error": "Failed: {0}"
+    },
+    "chatpin": {
+      "desc": "Pin or unpin a chat",
+      "usage": "Usage: .chatpin on|off [number]",
+      "on": "The chat has been pinned.",
+      "off": "The chat has been unpinned.",
+      "error": "Failed: {0}"
+    },
+    "chatdel": {
+      "desc": "Delete a chat",
+      "usage": "Usage: .chatdel [number]",
+      "done": "The chat has been deleted.",
+      "error": "Failed: {0}"
     }
   }
 }
