@@ -2,7 +2,7 @@ import {
     Command,
     sticker,
     cropSticker,
-    smartAudio,
+    stickerAudio,
     addExif,
     exif,
     tgStk,
@@ -33,7 +33,7 @@ Command({
     if (!stickerBuffer) return message.send(lang.plugins.sticker.reply_required);
     if (!wantAud) return message.send({ sticker: stickerBuffer });
     const video = await src.download('buffer');
-    const audio = video ? await smartAudio(video) : null;
+    const audio = video ? await stickerAudio(video) : null;
     const sent = audio ? await message.send({
         sticker: stickerBuffer,
         sound: audio,
@@ -41,6 +41,35 @@ Command({
     if (sent) return;
     await message.send(lang.plugins.sticker.no_audio);
     await message.send({ sticker: stickerBuffer });
+});
+
+Command({
+    pattern: 'cs ?(.*)',
+    aliases: ['cropsticker'],
+    desc: lang.plugins.cs.desc,
+    type: 'sticker',
+}, async (message, match) => {
+    try {
+        const own = message.image || message.video || message.gif || message.document?.image;
+        const src = own ? message : message.quoted;
+        const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
+        if (wantAud && (!src?.video || src.gif)) return message.send(lang.plugins.cs.video_required);
+        const stickerBuffer = await cropSticker(message.raw);
+        if (!stickerBuffer) return message.send(lang.plugins.cs.reply_required);
+        if (!wantAud) return message.send({ sticker: stickerBuffer });
+        const video = await src.download('buffer');
+        const audio = video ? await stickerAudio(video) : null;
+        const sent = audio ? await message.send({
+            sticker: stickerBuffer,
+            sound: audio,
+        }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
+        if (sent) return;
+        await message.send(lang.plugins.cs.no_audio);
+        await message.send({ sticker: stickerBuffer });
+    } catch (err) {
+        console.error('CS error:', err);
+        await message.send(lang.plugins.cs.error);
+    }
 });
 
 
@@ -113,36 +142,6 @@ Command({
         await message.send(lang.plugins.tg.failed);
     } finally {
         await msgFetching?.delete?.().catch(() => { });
-    }
-});
-
-
-Command({
-    pattern: 'cs ?(.*)',
-    aliases: ['cropsticker'],
-    desc: lang.plugins.cs.desc,
-    type: 'sticker',
-}, async (message, match) => {
-    try {
-        const own = message.image || message.video || message.gif || message.document?.image;
-        const src = own ? message : message.quoted;
-        const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
-        if (wantAud && (!src?.video || src.gif)) return message.send(lang.plugins.cs.video_required);
-        const stickerBuffer = await cropSticker(message.raw);
-        if (!stickerBuffer) return message.send(lang.plugins.cs.reply_required);
-        if (!wantAud) return message.send({ sticker: stickerBuffer });
-        const video = await src.download('buffer');
-        const audio = video ? await smartAudio(video) : null;
-        const sent = audio ? await message.send({
-            sticker: stickerBuffer,
-            sound: audio,
-        }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
-        if (sent) return;
-        await message.send(lang.plugins.cs.no_audio);
-        await message.send({ sticker: stickerBuffer });
-    } catch (err) {
-        console.error('CS error:', err);
-        await message.send(lang.plugins.cs.error);
     }
 });
 
