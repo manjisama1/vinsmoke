@@ -1,6 +1,5 @@
-import { Command, lang, config } from '../lib/index.js';
+import { Command, lang, config, wait } from '../lib/index.js';
 import moment from 'moment-timezone';
-
 
 Command({
     pattern: 'jid ?(.*)',
@@ -8,19 +7,15 @@ Command({
     type: 'tools',
 }, async (message, match, manji) => {
     const input = match || message.quoted?.text;
-    
-    if (input && input.includes('chat.whatsapp.com')) {
+    if (input?.includes('chat.whatsapp.com')) {
         try {
-            const response = await manji.gInfoCode(input);
-            const info = response[0];
-            if (info?.id) return message.send(info.id);
+            const [info] = await manji.gInfoCode(input);
+            if (info?.id) return await message.send(info.id);
         } catch {}
     }
-    
     const jids = await manji.getUserJid(message, match);
-    return message.send(jids.length ? jids.join('\n') : message.chat);
+    return await message.send(jids.length ? jids.join('\n') : message.chat);
 });
-
 
 Command({
     pattern: 'lid ?(.*)',
@@ -28,9 +23,8 @@ Command({
     type: 'tools',
 }, async (message, match, manji) => {
     const lids = await manji.getUserLid(message, match);
-    return message.send(lids.length ? lids.join('\n') : lang.plugins.lid.nouser);
+    return await message.send(lids.length ? lids.join('\n') : lang.plugins.lid.nouser);
 });
-
 
 Command({
     pattern: 'num ?(.*)',
@@ -38,10 +32,8 @@ Command({
     type: 'tools',
 }, async (message, match, manji) => {
     const jids = await manji.getUserJid(message, match);
-    if (!jids.length) return message.send(lang.plugins.num.nouser);
-
-    const numbers = jids.map(jid => `+${jid.split('@')[0]}`);
-    return message.send(numbers.join('\n'));
+    if (!jids.length) return await message.send(lang.plugins.num.nouser);
+    return await message.send(jids.map(jid => `+${jid.split('@')[0]}`).join('\n'));
 });
 
 Command({
@@ -50,77 +42,60 @@ Command({
     type: 'tools',
 }, async (message, match, manji) => {
     const raw = match?.trim() || message.quoted?.sender || '';
-
     const getJid = () => {
         if (!raw) return message.isGroup ? message.chat : null;
-        if (raw.endsWith('@g.us') || raw.endsWith('@s.whatsapp.net') || raw.endsWith('@lid')) return raw;
+        if (/@(g\.us|s\.whatsapp\.net|lid)$/.test(raw)) return raw;
         const clean = raw.replace(/[^0-9]/g, '');
         return clean ? `${clean}@s.whatsapp.net` : null;
     };
-
     const jid = getJid();
-    if (!jid) return message.send(lang.plugins.pfp.invalid);
-
+    if (!jid) return await message.send(lang.plugins.pfp.invalid);
     const url = await manji.fetchProfilePic(jid, 'high');
-
     return url === 'https://i.imgur.com/dmxYQ8h.png'
-        ? message.send(lang.plugins.pfp.notFound)
-        : message.send({ image: { url } });
+        ? await message.send(lang.plugins.pfp.notFound)
+        : await message.send({ image: { url } });
 });
 
 Command({
-    pattern: "onwa ?(.*)",
+    pattern: 'onwa ?(.*)',
     desc: lang.plugins.onwa.desc,
-    type: "tools",
+    type: 'tools',
 }, async (msg, match, manji) => {
-    if (!match) return msg.send(lang.plugins.onwa.usage.format(config.PREFIX));
+    if (!match) return await msg.send(lang.plugins.onwa.usage.format(config.PREFIX));
     const input = match.trim();
-    if ((input.match(/x/g) || []).length > 3) return msg.send(lang.plugins.onwa.maxXAllowed);
-
-    const gen = (t) => {
-        if (!t.includes("x")) return [t];
-        const res = [];
-        const f = (s, i = 0) => i === s.length ? res.push(s) : s[i] === "x" ? [...Array(10).keys()].forEach(d => f(s.slice(0, i) + d + s.slice(i + 1), i + 1)) : f(s, i + 1);
-        f(t); return res;
-    };
+    if ((input.match(/x/g) || []).length > 3) return await msg.send(lang.plugins.onwa.maxXAllowed);
+    const gen = t => t.includes('x') ? [...Array(10).keys()].flatMap(d => gen(t.replace('x', d))) : [t];
     const numbers = gen(input);
-    if (numbers.length > 999) return msg.send(lang.plugins.onwa.tooManyNumbers);
-
+    if (numbers.length > 999) return await msg.send(lang.plugins.onwa.tooManyNumbers);
     const chunk = (arr, size) => Array.from({ length: Math.ceil(arr.length / size) }, (_, i) => arr.slice(i * size, i * size + size));
-    const tz = config.TIMEZONE || "Asia/Kolkata";
-    const fmt = d => moment(d).tz(tz).format("hh:mm:ssa  |  DD-MM-YYYY");
-
+    const fmt = d => moment(d).tz(config.TIMEZONE || 'Asia/Kolkata').format('hh:mm:ssa  |  DD-MM-YYYY');
+    const phone = jid => `+${jid.split('@')[0]}`;
     const cats = { pfpbio: [], nopfpbio: [], pfp_nobio: [], nopfp_nobio: [], notwa: [] };
-
     for (const c of chunk(numbers, 100)) {
         const check = await manji.checkOnWhatsApp(c);
         const exists = check.filter(r => r.exists).map(r => r.jid);
-        cats.notwa.push(...check.filter(r => !r.exists).map(r => `+${r.jid.split("@")[0]}`));
+        cats.notwa.push(...check.filter(r => !r.exists).map(r => phone(r.jid)));
         if (!exists.length) continue;
-
         const [pfp, bio] = await Promise.all([manji.isPfp(exists), manji.getBio(exists)]);
-        exists.forEach(jid => {
-            const n = `+${jid.split("@")[0]}`;
+        for (const jid of exists) {
             const b = Array.isArray(bio) ? bio.find(x => x.jid === jid) : bio;
-            const s = fmt(b?.setAt);
             const hasBio = b?.status;
             const hasPfp = pfp.find(x => x.jid === jid)?.exists;
-
-            if (hasPfp && hasBio) cats.pfpbio.push(lang.plugins.onwa.bioInfo.format(n, hasBio, s));
-            else if (!hasPfp && hasBio) cats.nopfpbio.push(lang.plugins.onwa.bioInfo.format(n, hasBio, s));
-            else if (hasPfp && !hasBio) cats.pfp_nobio.push(n);
-            else cats.nopfp_nobio.push(n);
-        });
-
-        await new Promise(r => setTimeout(r, 1000));
+            if (hasBio) cats[hasPfp ? 'pfpbio' : 'nopfpbio'].push(lang.plugins.onwa.bioInfo.format(phone(jid), hasBio, fmt(b.setAt)));
+            else cats[hasPfp ? 'pfp_nobio' : 'nopfp_nobio'].push(phone(jid));
+        }
+        await wait(1000);
     }
-
-    let out = `${lang.plugins.onwa.checked.format(numbers.length)}\n\n`;
-    if (cats.pfpbio.length) out += `${lang.plugins.onwa.hasPfpBio}\n${cats.pfpbio.join("\n\n")}\n\n`;
-    if (cats.nopfpbio.length) out += `${lang.plugins.onwa.noPfpBio}\n${cats.nopfpbio.join("\n\n")}\n\n`;
-    if (cats.pfp_nobio.length) out += `${lang.plugins.onwa.pfpNoBio}\n${cats.pfp_nobio.join(", ")}\n\n`;
-    if (cats.nopfp_nobio.length) out += `${lang.plugins.onwa.noPfpNoBio}\n${cats.nopfp_nobio.join(", ")}\n\n`;
-    if (cats.notwa.length) out += `${lang.plugins.onwa.notOnWhatsApp}\n${cats.notwa.join(", ")}\n\n`;
-
-    await msg.send(out);
+    const sects = [
+        ['hasPfpBio', 'pfpbio', '\n\n'],
+        ['noPfpBio', 'nopfpbio', '\n\n'],
+        ['pfpNoBio', 'pfp_nobio', ', '],
+        ['noPfpNoBio', 'nopfp_nobio', ', '],
+        ['notOnWhatsApp', 'notwa', ', '],
+    ];
+    const out = sects
+        .filter(([, key]) => cats[key].length)
+        .map(([label, key, sep]) => `${lang.plugins.onwa[label]}\n${cats[key].join(sep)}`)
+        .join('\n\n');
+    await msg.send(`${lang.plugins.onwa.checked.format(numbers.length)}\n\n${out}`);
 });
