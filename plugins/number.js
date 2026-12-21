@@ -7,14 +7,21 @@ Command({
     type: 'tools',
 }, async (message, match, manji) => {
     const input = match || message.quoted?.text;
-    if (input?.includes('chat.whatsapp.com')) {
-        try {
-            const [info] = await manji.gInfoCode(input);
-            if (info?.id) return await message.send(info.id);
-        } catch {}
-    }
-    const jids = await manji.getUserJid(message, match);
-    return await message.send(jids.length ? jids.join('\n') : message.chat);
+    const [info] = (input?.includes('chat.whatsapp.com') && await manji.gInfoCode(input).catch(() => null)) || [];
+    const found = info?.id ? [info.id] : await manji.getUserJid(message, match);
+    const jids = found.length ? found : [message.chat];
+    return await message.send({
+        interactive: {
+            body: jids.join('\n'),
+            nativeFlow: {
+                buttons: jids.slice(0, 3).map((code, i) => ({
+                    type: 'cta_copy',
+                    text: jids.length > 1 ? `Copy ${i + 1}` : 'Copy JID',
+                    code,
+                })),
+            },
+        },
+    });
 });
 
 Command({

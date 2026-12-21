@@ -1,4 +1,5 @@
 import { Command, lang, config, downLoad, Activity } from '../lib/index.js';
+import { getInteractiveResponse } from 'baileys';
 
 const p = () => config.PREFIX || '.';
 const tag = (s) => `@${s.split('@')[0]}`;
@@ -694,23 +695,35 @@ Command({
 
 
 Command({
-    pattern: 'allgids',
+    pattern: 'allgids ?(.*)',
     aliases: ['gjid'],
     desc: lang.plugins.allgids.desc,
-    type: 'tools'
-}, async (message, _, manji) => {
-    const isSudo = message.fromMe 
-        || manji.envList('SUDO').includes(message.sender) 
+    type: 'tools',
+}, async (message, match, manji) => {
+    const isSudo = message.fromMe
+        || manji.envList('SUDO').includes(message.sender)
         || message.isSudo;
     if (!isSudo) return await message.send(lang.plugins.delete.notAllowed);
-    const groups = await manji.allGroupData();
-    if (!groups || !Object.keys(groups).length) return await message.send(lang.plugins.allgids.empty);
-    const list = Object.values(groups)
-        .map((g, i) => `${i + 1}. ${g.subject || lang.plugins.allgids.unnamed}\n> ${g.id}`)
-        .join('\n\n');
-    await message.send(list);
+    const groups = Object.values(await manji.allGroupData() ?? {});
+    if (!groups.length) return await message.send(lang.plugins.allgids.empty);
+    const size = 10;
+    const pages = Math.ceil(groups.length / size);
+    const page = Math.min(Math.max(parseInt(match) || 1, 1), pages);
+    await message.send({
+        menu: `${groups.length} groups`,
+        button: 'Select group',
+        footer: pages > 1 ? `Page ${page}/${pages} • ${config.PREFIX}allgids <page>` : '',
+        rows: { Groups: groups.slice((page - 1) * size, page * size).map(g => [(g.subject || lang.plugins.allgids.unnamed).slice(0, 24), g.id, `gid_${g.id}`]) },
+    });
 });
 
+Listen({ on: 'all' }, async message => {
+    const res = getInteractiveResponse(message.raw);
+    const id = String(res?.id ?? res?.params?.id ?? '');
+    if (!id.startsWith('gid_')) return;
+    const jid = id.slice(4);
+    await message.send({ cta: jid, copy: ['Copy JID', jid] });
+});
 
 Command({
     pattern: 'tagall',
