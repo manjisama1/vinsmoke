@@ -7,14 +7,10 @@ import {
     exif,
     tgStk,
     lang,
-    config,
-    Tracker,
     waChatss,
-    formatTime
+    formatTime,
 } from '../lib/index.js';
-
 import fs from 'fs';
-
 
 Command({
     pattern: 'sticker ?(.*)',
@@ -22,25 +18,21 @@ Command({
     desc: lang.plugins.sticker.desc,
     type: 'sticker',
 }, async (message, match) => {
-    const { quoted } = message;
-    const own = message.image || message.video || message.gif || message.document?.image;
-    const src = own ? message : quoted;
-    const ok = src?.image || src?.video || src?.gif || src?.document?.image;
-    if (!ok) return message.send(lang.plugins.sticker.reply_required);
+    const isMedia = (m) => m?.image || m?.video || m?.gif || m?.document?.image;
+    const src = isMedia(message) ? message : message.quoted;
+    if (!isMedia(src)) return message.send(lang.plugins.sticker.reply_required);
     const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
     if (wantAud && (!src.video || src.gif)) return message.send(lang.plugins.sticker.video_required);
-    const stickerBuffer = await sticker(message.raw);
-    if (!stickerBuffer) return message.send(lang.plugins.sticker.reply_required);
-    if (!wantAud) return message.send({ sticker: stickerBuffer });
+    const buffer = await sticker(message.raw);
+    if (!buffer) return message.send(lang.plugins.cs.error);
+    if (!wantAud) return message.send({ sticker: buffer });
     const video = await src.download('buffer');
-    const audio = video ? await stickerAudio(video) : null;
-    const sent = audio ? await message.send({
-        sticker: stickerBuffer,
-        sound: audio,
-    }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
+    const sound = video && await stickerAudio(video);
+    const sent = sound && await message.send({ sticker: buffer, sound })
+        .catch((e) => console.error('Sound send error:', e));
     if (sent) return;
     await message.send(lang.plugins.sticker.no_audio);
-    await message.send({ sticker: stickerBuffer });
+    await message.send({ sticker: buffer });
 });
 
 Command({
@@ -50,28 +42,26 @@ Command({
     type: 'sticker',
 }, async (message, match) => {
     try {
-        const own = message.image || message.video || message.gif || message.document?.image;
-        const src = own ? message : message.quoted;
+        const isCrop = (m) => m?.image || m?.video || m?.gif || m?.document?.image;
+        const src = isCrop(message) ? message : message.quoted;
+        if (!isCrop(src)) return message.send(lang.plugins.cs.reply_required);
         const wantAud = /(?:^|\s)(?:-a|\+\+)(?=\s|$)/i.test(match || '');
-        if (wantAud && (!src?.video || src.gif)) return message.send(lang.plugins.cs.video_required);
-        const stickerBuffer = await cropSticker(message.raw);
-        if (!stickerBuffer) return message.send(lang.plugins.cs.reply_required);
-        if (!wantAud) return message.send({ sticker: stickerBuffer });
+        if (wantAud && (!src.video || src.gif)) return message.send(lang.plugins.cs.video_required);
+        const buffer = await cropSticker(message.raw);
+        if (!buffer) return message.send(lang.plugins.cs.error);
+        if (!wantAud) return message.send({ sticker: buffer });
         const video = await src.download('buffer');
-        const audio = video ? await stickerAudio(video) : null;
-        const sent = audio ? await message.send({
-            sticker: stickerBuffer,
-            sound: audio,
-        }).catch((e) => { console.error('Sound send error:', e); return null; }) : null;
+        const sound = video && await stickerAudio(video);
+        const sent = sound && await message.send({ sticker: buffer, sound })
+            .catch((e) => console.error('Sound send error:', e));
         if (sent) return;
         await message.send(lang.plugins.cs.no_audio);
-        await message.send({ sticker: stickerBuffer });
-    } catch (err) {
-        console.error('CS error:', err);
+        await message.send({ sticker: buffer });
+    } catch (e) {
+        console.error('CS error:', e);
         await message.send(lang.plugins.cs.error);
     }
 });
-
 
 Command({
     pattern: 'steal ?(.*)',
@@ -81,18 +71,14 @@ Command({
 }, async (message, match) => {
     const src = message.sticker ? message : message.quoted;
     if (!src?.sticker) return message.send(lang.plugins.steal.reply_required);
-    const [pack, author] = match?.trim().split(',').map(x => x?.trim() || undefined) || [];
-    const stickerBuffer = await sticker(message.raw, pack, author);
-    if (!stickerBuffer) return message.send(lang.plugins.steal.reply_required);
-    const audio = src.isAudioSticker ? await src.download('buffer', { audio: true }) : null;
-    if (!audio) return message.send({ sticker: stickerBuffer });
-    const sent = await message.send({
-        sticker: stickerBuffer,
-        sound: audio,
-    }).catch((e) => { console.error('Sound send error:', e); return null; });
-    if (!sent) await message.send({ sticker: stickerBuffer });
+    const [pack, author] = match?.trim().split(',').map((x) => x.trim() || undefined) ?? [];
+    const buffer = await sticker(message.raw, pack, author);
+    if (!buffer) return message.send(lang.plugins.cs.error);
+    const sound = src.isAudioSticker && await src.download('buffer', { audio: true });
+    const sent = sound && await message.send({ sticker: buffer, sound })
+        .catch((e) => console.error('Sound send error:', e));
+    if (!sent) await message.send({ sticker: buffer });
 });
-
 
 Command({
     pattern: 'exif',
@@ -100,76 +86,52 @@ Command({
     desc: lang.plugins.exif.desc,
     type: 'sticker',
 }, async (message) => {
-    const exifData = await exif(message.raw);
-
-    if (!exifData) {
-        return await message.send(lang.plugins.exif.no_data);
-    }
-
-    const info = lang.plugins.exif.info.format(
-        exifData.packname,
-        exifData.author,
-        exifData.packId,
-        exifData.emojis
-    );
-
-    await message.send(info);
+    const data = await exif(message.raw);
+    if (!data) return message.send(lang.plugins.exif.no_data);
+    const { packname, author, packId, emojis } = data;
+    await message.send(lang.plugins.exif.info.format(packname, author, packId, emojis));
 });
 
-
 Command({
-    pattern: "tg ?(.*)",
-    aliases: ["telegram"],
+    pattern: 'tg ?(.*)',
+    aliases: ['telegram'],
     desc: lang.plugins.tg.desc,
-    type: "sticker",
+    type: 'sticker',
 }, async (message, match) => {
     const link = match?.trim();
     if (!link) return message.send(lang.plugins.tg.reply_required);
-
-    const msgFetching = await message.send(lang.plugins.tg.fetching);
-
+    const status = await message.send(lang.plugins.tg.fetching);
     try {
-        await tgStk(link, async (filePath) => {
-            const stickerBuffer = fs.readFileSync(await addExif(filePath));
-            await message.send({ sticker: stickerBuffer });
-            fs.rmSync(filePath, { force: true });
+        await tgStk(link, async (path) => {
+            await message.send({ sticker: fs.readFileSync(await addExif(path)) });
+            fs.rmSync(path, { force: true });
         });
-
         await message.send(lang.plugins.tg.done);
-
-    } catch (err) {
-        console.error(err);
+    } catch (e) {
+        console.error('TG error:', e);
         await message.send(lang.plugins.tg.failed);
     } finally {
-        await msgFetching?.delete?.().catch(() => { });
+        await status?.delete?.().catch(() => {});
     }
 });
-
 
 Command({
     pattern: 'ws ?(.*)',
     desc: lang.plugins.ws.desc,
-    type: 'sticker'
+    type: 'sticker',
 }, async (message, match, manji) => {
-    const text = message.quoted?.text || match?.trim();
+    const { quoted } = message;
+    const text = quoted?.text || match?.trim();
     if (!text) return message.send(lang.plugins.ws.noText);
-
-    let imagePath = null;
+    let path, pic;
     try {
-        const senderName = message.quoted?.name || message.name || 'User';
-        const timeText   = await formatTime(message.quoted?.timestamp || message.timestamp);
-        const senderJid  = message.quoted?.sender || message.sender;
-
-        let profilePicUrl;
-        try { profilePicUrl = await manji.fetchProfilePic(senderJid); } catch {}
-
-        imagePath = await waChatss(text, senderName, timeText, profilePicUrl);
-        if (!imagePath) return;
-
-        await message.send({ sticker: await sticker(imagePath) });
-    } catch (error) {
-        console.error('WS:', error);
+        const time = await formatTime(quoted?.timestamp || message.timestamp);
+        try { pic = await manji.fetchProfilePic(quoted?.sender || message.sender); } catch {}
+        path = await waChatss(text, quoted?.name || message.name || 'User', time, pic);
+        if (path) await message.send({ sticker: await sticker(path) });
+    } catch (e) {
+        console.error('WS error:', e);
     } finally {
-        if (imagePath && fs.existsSync(imagePath)) fs.unlinkSync(imagePath);
+        if (path) fs.rmSync(path, { force: true });
     }
 });
